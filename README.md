@@ -3,6 +3,8 @@
 Runnable, copy-pasteable examples for building on [PyAI](https://pyai.com). Follow each folder’s README for its runtime, dependencies and run command;
 Node and Python starters are both available.
 
+For a **click-to-talk voice assistant on your website**, start with the [managed widget](./omni-browser-widget/README.md). The same embed works in a [WordPress Custom HTML block](./omni-browser-widget/README.md#add-the-voice-widget-to-wordpress) on a site that allows scripts. PyAI hosts the session endpoint.
+
 > **Meet Omni, the all-in-one AI voice agent model.** Omni is a hybrid
 > speech-to-speech model with a fused LLM brain: over a single WebSocket it
 > hears, reasons, **calls your tools**, **grounds answers in your knowledge
@@ -28,7 +30,7 @@ npm create pyai-app@latest openai-drop-in my-app --key pyai_test_…
 | [`plivo-live-translation`](./plivo-live-translation) | Private two-human translation test host with 16 kHz PCM, explicit carrier clear receipts, saved transcripts and agent replacement. Requires the candidate SDK build; live carrier acceptance remains pending. | Node, Plivo browser SDK |
 | [`freeswitch-omni-voice-agent`](./freeswitch-omni-voice-agent) | SIP-trunk path: bridge a **FreeSWITCH** call (`mod_audio_stream`) to **Omni** at L16/16k, **no transcode, no resampling**. Barge-in, DTMF, transfer via ESL. | Node, `ws` |
 | [`pyai-site-voice-concierge`](./pyai-site-voice-concierge) | A **"Talk to PyAI"** website voice agent: a browser widget brokered to **Omni** server-side (no key in the page), grounded per-turn on your own `kb_endpoint`. **One-click deploy** (Render) with grounding auto-configured, no ngrok. | Node, Fastify, browser |
-| [`omni-browser-widget`](./omni-browser-widget) | The **minimal embeddable**: add a talking **Omni** voice agent to any site with **one `<script>` tag**. Self-contained widget + a ~80-line, **zero-dependency** token-broker so your key never ships to the browser. No phone/Twilio. | Node (no deps), browser |
+| [`omni-browser-widget`](./omni-browser-widget) | Add a click-to-talk button to an HTTPS page with one script tag and a published widget ID. PyAI handles microphone access, playback and session authentication. | HTML, browser |
 | [`cascade-hear-llm-speak`](./cascade-hear-llm-speak) | The build-your-own pipeline: **Hear** (STT) → your LLM → **Speak** (TTS). Runs end to end with just a key. | Node, REST |
 | [`speak-telephony-formats`](./speak-telephony-formats) | Stream one bounded **Speak** request as G.711 μ-law chunks, with project checks, backpressure and cancellation. No carrier call. | Node, Python |
 | [`browser-hear-live-captions`](./browser-hear-live-captions) | Stream mic audio from the browser to **Hear** and render live partial/final captions. | Node backend, browser |
@@ -47,12 +49,12 @@ npm create pyai-app@latest openai-drop-in my-app --key pyai_test_…
 | Streaming TTS for a phone app | [speak-telephony-formats](./speak-telephony-formats): streamed audio bytes, no Calling or carrier setup. |
 | LiveKit | [Existing starter](./sdk-starters/livekit) and [agent integration guide](https://docs.pyai.com/guides/livekit-agents). The starter is a TTS adapter test; bring rooms, worker and LLM for a complete agent. |
 | Pipecat | [Existing starter](./sdk-starters/pipecat) and [pipeline guide](https://docs.pyai.com/guides/pipecat). The starter is text-to-WAV; bring transport and LLM for conversation. |
-| Voice agent | [omni-browser-widget](./omni-browser-widget) for browser conversations; framework guides above when you own the conversation pipeline. Saved Agent profiles are optional for Omni. |
+| Voice agent | [omni-browser-widget](./omni-browser-widget) for browser conversations; framework guides above when you own the conversation pipeline. A managed widget uses a saved agent and an approved website origin. |
 | Dubbing | [Existing runnable Dub API workflow](https://docs.pyai.com/guides/dub-overview). Check [live capabilities](https://api.pyai.com/healthz/dub), submit, poll, then download. Source and output languages are independent. |
 
 ## Getting a key
 
-All examples authenticate with a PyAI key. A **sandbox** key (`pyai_test_…`) is
+The managed widget embed uses a public widget ID. Server API examples authenticate with a PyAI key. A **sandbox** key (`pyai_test_…`) is
 bounded by project usage limits. Before running any audio example, inspect
 `GET /v1/me` and verify `org_id`, `project_id`, `env`, scopes, limits and billing
 context. Live projects incur usage charges; [current billing](https://pyai.com/pricing).
@@ -77,10 +79,8 @@ never parse, split, or decode them.
 - **A phone agent, fast** → `twilio-omni-voice-agent` (Omni does
   hear→think→tool-call→ground→speak for you, the whole agent in one model).
 - **A phone agent on your own SIP trunk** → `freeswitch-omni-voice-agent`.
-- **A voice agent on your website** → `pyai-site-voice-concierge` (full standalone
-  app: browser widget + server-side Omni broker + your own grounding endpoint).
-- **Drop a voice widget into an existing site** → `omni-browser-widget` (one
-  `<script>` tag + a tiny token endpoint; no framework, no deps).
+- **Add a voice agent to your website** → [managed widget](./omni-browser-widget/README.md) for a visitor-operated talk button and a PyAI-hosted session endpoint.
+- **Build a custom website concierge** → [standalone Node app](./pyai-site-voice-concierge) with your own grounding and token endpoints.
 - **Full control of the brain** → `cascade-hear-llm-speak` (bring your own LLM).
 - **Telephony-ready TTS bytes (μ-law, etc.)** → `speak-telephony-formats`.
 - **Captions / transcription UI** → `browser-hear-live-captions`.

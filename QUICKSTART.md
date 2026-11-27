@@ -4,6 +4,8 @@ From zero to your first transcription, spoken sentence, and voice agent in a few
 minutes, one key, OpenAI-compatible, no card. For the full product map read
 [`AGENTS.md`](./AGENTS.md); the live contract is `https://api.pyai.com/openapi.json`.
 
+For a website talk button, skip key creation and start with the [managed widget embed](./omni-browser-widget/README.md).
+
 - REST base: `https://api.pyai.com/v1`
 - Realtime base: `wss://api.pyai.com/v1`
 
@@ -105,8 +107,8 @@ Pick the starting point that matches your channel:
 
 - **Phone number (Twilio):** [`twilio-omni-voice-agent`](./twilio-omni-voice-agent)
 - **SIP trunk (FreeSWITCH):** [`freeswitch-omni-voice-agent`](./freeswitch-omni-voice-agent)
-- **Website widget:** [`pyai-site-voice-concierge`](./pyai-site-voice-concierge)
-  or one-`<script>` [`omni-browser-widget`](./omni-browser-widget)
+- **Website talk button:** [managed widget for HTML or WordPress](./omni-browser-widget/README.md).
+- **Custom browser app with your own grounding endpoint:** [site voice concierge](./pyai-site-voice-concierge).
 - **No key yet?** Build the client offline against [`omni-mock`](./omni-mock).
 
 Want to own the LLM and TTS yourself? Use **Cue** for turn detection over the

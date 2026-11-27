@@ -1,20 +1,27 @@
-# Hosted Omni browser widget v12
+# Add a click-to-talk voice agent to your website
 
-v12 is the current runtime. v1-v11 remain immutable for existing embeds. It
-keeps the protected opening and browser-valid protocol close, handles the
-playback-position advisory, and corrects interrupted assistant transcripts.
+Visitors click a button, allow microphone access and talk on the page. The PyAI managed widget handles playback and spoken interruption. It uses a public widget ID and PyAI's hosted session endpoint. You can inspect the [walkthrough and recorded example](https://docs.pyai.com/guides/website-voice-widget) without connecting a project or starting a session.
 
-Publish a website widget from **Agents → Website & phone**, then paste one
-script tag:
+## Add the widget to an HTTPS page
+
+1. In your intended PyAI project, select or create a voice agent. Open **Website & phone** and add your site's exact HTTPS origin.
+2. Review the widget-wide and per-IP daily session limits. After approval, publish and copy the generated embed. These limits count session starts and do not enforce a lifetime spending cap.
+3. Paste that snippet into the page. The verified example used this form:
 
 ```html
-<script src="https://cdn.pyai.com/widget/v12/pyai-widget.js"
-  data-widget="wdgt_public_x" async></script>
+<script src="https://cdn.pyai.com/widget/v12.1/pyai-widget.js"
+        data-widget="YOUR_PUBLIC_WIDGET_ID" async></script>
 ```
 
-The page contains no API key and needs no customer token endpoint. The opaque
-widget id resolves safe presentation/profile data, and every voice start asks
-PyAI for a one-session, short-lived, origin-locked `omni:session` token.
+Deploy the snippet supplied for your own widget. Customers need neither a browser API key nor a token server for this embed. A live conversation streams visitor audio to PyAI. If audio must stay on-device, the hosted widget cannot meet that requirement.
+
+## Add the voice widget to WordPress
+
+On a WordPress site that permits third-party scripts, open the target page in the block editor. Add a **Custom HTML** block, paste the published snippet into its HTML, and save the page. Open the public HTTPS page on the allowed origin. Check for the talk button without clicking it. In the page source, confirm the script still has the public widget ID.
+
+If the editor removes the script on save, ask the site administrator to install the same snippet using the site's approved script mechanism. WordPress restricts unfiltered HTML by user capability. [WordPress Custom HTML documentation](https://wordpress.org/documentation/article/custom-html/)
+
+## Runtime details
 
 The runtime connects only to native Omni at `/v1/omni` with `session_label`.
 Server messages must use binary native framing:

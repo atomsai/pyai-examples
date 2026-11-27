@@ -26,7 +26,7 @@ to a live key or silently create a new tenant when a confirmed project exists.
 
 ## 1. Get a key (sandbox, no humans, no card)
 
-Every example authenticates with a PyAI key. The fastest way to get one is a
+For a click-to-talk website button, use the [managed widget](./omni-browser-widget/README.md). Its public embed uses a widget ID and PyAI hosts session authentication. Server API examples use a PyAI key. The fastest way to get one is a
 **sandbox key** (`pyai_test_…`): one HTTP call, no email, no credit card.
 
 ```bash
@@ -212,8 +212,7 @@ Don't retry 4xx except `429`.
 ## 4. Don'ts
 - Don't parse, persist, or log key internals, read keys from env vars.
 - Don't hardcode deprecated endpoints, fetch the OpenAPI spec.
-- Don't ship a long-lived key to a browser, broker a short-lived token
-  server-side (see `pyai-site-voice-concierge` / `omni-browser-widget`).
+- Keep long-lived keys on the server. PyAI handles short-lived tokens for the managed widget. For the custom browser client, see `pyai-site-voice-concierge` for server-side token issuance.
 
 ## 5. Next steps
 - Scaffold any example with no clone: `npm create pyai-app@latest`.
