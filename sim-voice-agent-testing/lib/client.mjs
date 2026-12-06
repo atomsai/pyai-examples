@@ -77,6 +77,9 @@ export function createSimClient({
   return {
     listProfiles: () => request("GET", "/v1/sim/profiles"),
     createProfile: (payload) => request("POST", "/v1/sim/profiles", { body: payload }),
+    listCredentials: () => request("GET", "/v1/sim/credentials"),
+    createCredential: (payload) => request("POST", "/v1/sim/credentials", { body: payload }),
+    deleteCredential: (credentialId) => request("DELETE", `/v1/sim/credentials/${encodeURIComponent(credentialId)}`),
     createTarget: (payload) => request("POST", "/v1/sim/targets", { body: payload }),
     listTargets: () => request("GET", "/v1/sim/targets"),
     createSuite: (payload) => request("POST", "/v1/sim/suites", { body: payload }),

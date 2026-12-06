@@ -31,12 +31,14 @@ export PYAI_SIM_AGENT_ID="agent_..."
 | `02-ci-release-gate.mjs` | Runs a suite against the exact revision you are releasing (`REVISION` or `GITHUB_SHA`), asks `POST /v1/sim/ci/gate` for a verdict, writes a `$GITHUB_STEP_SUMMARY` report, and exits non-zero when the gate blocks the release. |
 | `03-compare-agent-versions.mjs` | Runs the same suite, callers, and conditions against two agents, such as your current agent and a version with a new prompt, and prints them side by side. Set `PYAI_SIM_CHALLENGER_AGENT_ID` for the second agent. |
 | `04-trace-to-regression-and-tool-failures.mjs` | Turns a reviewed PyAI Trace finding into a regression suite (Sim writes a fictional caller; no recording or customer details are copied), and registers a tool mock that fails once with HTTP 503 so you can test retries without touching production systems. |
+| `05-ivr-dtmf-and-repeat-caller.mjs` | Uses deterministic `script` steps (`wait_for_phrase`, `dtmf`, `wait_ms`, `say`) and `prior_call_memory` to test IVR keypad menus and repeat-caller continuity, verified with `dtmf_branch_reached`. |
 
 ```bash
 npm run quickstart            # or: python3 01_quickstart.py
 REVISION=pr-142 npm run ci-gate
 npm run compare
 npm run trace-and-mocks
+npm run ivr-and-memory
 ```
 
 Runs against a live agent place real calls in real time: the API answers `202` with

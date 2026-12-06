@@ -147,6 +147,30 @@ test("live E2E: full PyAI Sim API lifecycle, real-call execution, security, and 
   });
   assert.equal(customProf.id, customId);
 
+  // 2b. Encrypted external provider credentials lifecycle (plaintext never returned, clean delete)
+  const sampleCredValue = `sim-e2e-cred-${Date.now()}`;
+  const { data: createdCred } = await client.createCredential({
+    name: "E2E Temp Credential",
+    provider: "openai_realtime",
+    secret: sampleCredValue,
+  });
+  try {
+    assert.ok(createdCred.id.startsWith("cred_"));
+    assert.equal(createdCred.provider, "openai_realtime");
+    assert.equal(createdCred.hint, `…${sampleCredValue.slice(-4)}`);
+    assert.ok(!JSON.stringify(createdCred).includes(sampleCredValue));
+    const { data: credList } = await client.listCredentials();
+    assert.ok(credList.data.some((c) => c.id === createdCred.id));
+  } finally {
+    await client.deleteCredential(createdCred.id);
+  }
+
+  // 2c. Hosted script play_wav is explicitly rejected with HTTP 400
+  await assert.rejects(
+    () => client.createSuite({ name: "Bad play_wav", scenarios: [{ goal: "Test", script: [{ action: "play_wav", value: "/etc/passwd" }] }] }),
+    (err) => err.status === 400,
+  );
+
   // 3. SSRF bypass protection (live edge verification)
   for (const badUrl of [
     "https://[::ffff:169.254.169.254]/latest/meta-data/",
@@ -243,6 +267,7 @@ test("live E2E: full PyAI Sim API lifecycle, real-call execution, security, and 
     ["node", ["02-ci-release-gate.mjs"], /PyAI Sim release gate \(PASS\)/],
     ["node", ["03-compare-agent-versions.mjs"], /Benchmark:\s+bench_/],
     ["node", ["04-trace-to-regression-and-tool-failures.mjs"], /Attempt 1 -> HTTP 503[\s\S]*Attempt 2 -> HTTP 200/],
+    ["node", ["05-ivr-dtmf-and-repeat-caller.mjs"], /PASS\s+Press 1 then follow up/],
   ]) {
     const { stdout } = await execFileAsync(cmd, args, { cwd, env: process.env, timeout: 900_000 });
     assert.match(stdout, mustMatch, `${cmd} ${args.join(" ")} output did not match ${mustMatch}:\n${stdout}`);
