@@ -1,0 +1,18 @@
+{
+  "name": "pyai-sim-voice-agent-testing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Runnable PyAI Sim examples and end-to-end tests: everyday calls and edge cases, call conditions, CI release gating, comparing agent versions, Trace regression tests, and tool mocks.",
+  "scripts": {
+    "quickstart": "node 01-quickstart.mjs",
+    "ci-gate": "node 02-ci-release-gate.mjs",
+    "compare": "node 03-compare-agent-versions.mjs",
+    "trace-and-mocks": "node 04-trace-to-regression-and-tool-failures.mjs",
+    "test": "node --test e2e.test.mjs",
+    "test:live": "PYAI_SIM_LIVE=1 node --test e2e.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
