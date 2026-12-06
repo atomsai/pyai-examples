@@ -268,6 +268,7 @@ test("live E2E: full PyAI Sim API lifecycle, real-call execution, security, and 
     ["node", ["03-compare-agent-versions.mjs"], /Benchmark:\s+bench_/],
     ["node", ["04-trace-to-regression-and-tool-failures.mjs"], /Attempt 1 -> HTTP 503[\s\S]*Attempt 2 -> HTTP 200/],
     ["node", ["05-ivr-dtmf-and-repeat-caller.mjs"], /PASS\s+Press 1 then follow up/],
+    ["node", ["06-hosted-load-campaign.mjs"], /Campaign:\s+load_[\s\S]*SLO checks:/],
   ]) {
     const { stdout } = await execFileAsync(cmd, args, { cwd, env: process.env, timeout: 900_000 });
     assert.match(stdout, mustMatch, `${cmd} ${args.join(" ")} output did not match ${mustMatch}:\n${stdout}`);

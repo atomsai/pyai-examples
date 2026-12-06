@@ -73,6 +73,10 @@ export function createSimClient({
   const runBenchmark = (payload) =>
     request("POST", "/v1/sim/benchmarks", { body: payload, expectedStatuses: [200, 202] });
   const getBenchmark = (benchmarkId) => request("GET", `/v1/sim/benchmarks/${encodeURIComponent(benchmarkId)}`);
+  const runLoadCampaign = (payload) =>
+    request("POST", "/v1/sim/load-campaigns", { body: payload, expectedStatuses: [200, 202] });
+  const getLoadCampaign = (campaignId) =>
+    request("GET", `/v1/sim/load-campaigns/${encodeURIComponent(campaignId)}`);
 
   return {
     listProfiles: () => request("GET", "/v1/sim/profiles"),
@@ -104,6 +108,18 @@ export function createSimClient({
       return waitUntilDone(
         () => getBenchmark(started.benchmark_id),
         (benchmark) => benchmark.status === "running",
+        waitOptions,
+      );
+    },
+    runLoadCampaign,
+    getLoadCampaign,
+    /** Starts a hosted load campaign and returns the report once every call has finished. */
+    async runLoadCampaignAndWait(payload, waitOptions = {}) {
+      const { data: started } = await runLoadCampaign(payload);
+      if (started.status !== "running") return started;
+      return waitUntilDone(
+        () => getLoadCampaign(started.campaign_id),
+        (campaign) => campaign.status === "running",
         waitOptions,
       );
     },
@@ -191,6 +207,30 @@ export function formatBenchmarkReport(bench) {
     lines.push(
       `  ${pad(CONDITION_LABELS[row.profile] ?? row.profile, 24)} ${pad(passRate(row.baseline_pass_rate_pct, row.baseline_calls), 14)} ${pad(passRate(row.challenger_pass_rate_pct, row.challenger_calls), 16)} ${pad(`${row.baseline_latency_p95_ms ?? "-"} -> ${row.challenger_latency_p95_ms ?? "-"}`, 18)} ${pad(row.winner, 22)}`,
     );
+  }
+  return lines.join("\n");
+}
+
+
+/** A readable summary for a capped hosted load campaign. */
+export function formatLoadCampaignReport(campaign) {
+  const lines = [];
+  lines.push(`Campaign:   ${campaign.campaign_id} (${campaign.name})`);
+  lines.push(`Verdict:    ${String(campaign.status).toUpperCase()} (${campaign.valid_calls}/${campaign.total_calls} valid calls, peak ${campaign.peak_concurrency_observed} concurrent)`);
+  lines.push(`Latency:    P50=${campaign.latency_p50_ms ?? "-"} ms  P95=${campaign.latency_p95_ms ?? "-"} ms  P99=${campaign.latency_p99_ms ?? "-"} ms  drift=${campaign.latency_drift_pct ?? "-"}%`);
+  lines.push(`Billed:     ${campaign.billed_minutes ?? 0} min (${campaign.meter ?? "sim.minutes"})`);
+  if (Array.isArray(campaign.slo_checks) && campaign.slo_checks.length > 0) {
+    lines.push("");
+    lines.push("SLO checks:");
+    for (const slo of campaign.slo_checks) {
+      lines.push(`  ${slo.passed ? "PASS" : "FAIL"}  ${slo.name}: ${slo.measured ?? "n/a"} (limit ${slo.limit})`);
+    }
+  }
+  const errors = Object.entries(campaign.error_breakdown ?? {});
+  if (errors.length > 0) {
+    lines.push("");
+    lines.push("Failed connections:");
+    for (const [reason, count] of errors) lines.push(`  - ${reason} (${count})`);
   }
   return lines.join("\n");
 }

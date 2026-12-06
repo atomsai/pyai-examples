@@ -11,7 +11,8 @@
     "trace-and-mocks": "node 04-trace-to-regression-and-tool-failures.mjs",
     "test": "node --test e2e.test.mjs",
     "test:live": "PYAI_SIM_LIVE=1 node --test e2e.test.mjs",
-    "ivr-and-memory": "node 05-ivr-dtmf-and-repeat-caller.mjs"
+    "ivr-and-memory": "node 05-ivr-dtmf-and-repeat-caller.mjs",
+    "load-campaign": "node 06-hosted-load-campaign.mjs"
   },
   "engines": {
     "node": ">=22.0.0"
