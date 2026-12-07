@@ -77,6 +77,11 @@ export function createSimClient({
     request("POST", "/v1/sim/load-campaigns", { body: payload, expectedStatuses: [200, 202] });
   const getLoadCampaign = (campaignId) =>
     request("GET", `/v1/sim/load-campaigns/${encodeURIComponent(campaignId)}`);
+  const runAuto = (payload, { idempotencyKey } = {}) =>
+    request("POST", "/v1/sim/auto", { body: payload, idempotencyKey, expectedStatuses: [200, 202] });
+  const getAuto = (sessionId) => request("GET", `/v1/sim/auto/${encodeURIComponent(sessionId)}`);
+  const cancelAuto = (sessionId) =>
+    request("POST", `/v1/sim/auto/${encodeURIComponent(sessionId)}/cancel`, { body: {} });
 
   return {
     listProfiles: () => request("GET", "/v1/sim/profiles"),
@@ -120,6 +125,19 @@ export function createSimClient({
       return waitUntilDone(
         () => getLoadCampaign(started.campaign_id),
         (campaign) => campaign.status === "running",
+        waitOptions,
+      );
+    },
+    runAuto,
+    getAuto,
+    cancelAuto,
+    /** Starts a goal-driven Auto-Sim rehearsal and waits until every wave completes. */
+    async runAutoAndWait(payload, { idempotencyKey, ...waitOptions } = {}) {
+      const { data: started } = await runAuto(payload, { idempotencyKey });
+      if (started.status !== "running") return started;
+      return waitUntilDone(
+        () => getAuto(started.session_id),
+        (session) => session.status === "running",
         waitOptions,
       );
     },
@@ -231,6 +249,37 @@ export function formatLoadCampaignReport(campaign) {
     lines.push("");
     lines.push("Failed connections:");
     for (const [reason, count] of errors) lines.push(`  - ${reason} (${count})`);
+  }
+  return lines.join("\n");
+}
+
+/** A readable summary for a goal-driven Auto-Sim rehearsal. */
+export function formatAutoReport(session) {
+  const lines = [];
+  lines.push(`Auto-Sim:   ${session.session_id}`);
+  lines.push(`Goal:       ${session.goal}`);
+  lines.push(
+    `Status:     ${String(session.status).toUpperCase()} (${session.exit_reason ?? "done"}, ${session.passed_calls ?? 0}/${session.valid_calls ?? 0} passed)`,
+  );
+  lines.push(
+    `Spend:      $${Number(session.spent_usd ?? 0).toFixed(2)} of $${Number(session.budget?.max_budget_usd ?? 0).toFixed(2)} cap (${session.calls_executed ?? 0}/${session.budget?.max_calls ?? 0} calls)`,
+  );
+  if (Array.isArray(session.waves) && session.waves.length > 0) {
+    lines.push("");
+    lines.push("Waves:");
+    for (const w of session.waves) {
+      lines.push(
+        `  Wave ${w.wave} (${w.reason}): ${w.passed_calls}/${w.completed_calls} passed, $${Number(w.spent_usd ?? 0).toFixed(2)}`,
+      );
+    }
+  }
+  if (session.verdict?.headline) {
+    lines.push("");
+    lines.push(`Verdict:    ${session.verdict.headline}`);
+    if (session.verdict.summary) lines.push(`Summary:    ${session.verdict.summary}`);
+  }
+  for (const edit of session.verdict?.suggested_prompt_edits ?? []) {
+    lines.push(`  Suggestion (${edit.title}): ${edit.snippet}`);
   }
   return lines.join("\n");
 }

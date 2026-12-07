@@ -33,6 +33,7 @@ export PYAI_SIM_AGENT_ID="agent_..."
 | `04-trace-to-regression-and-tool-failures.mjs` | Turns a reviewed PyAI Trace finding into a regression suite (Sim writes a fictional caller; no recording or customer details are copied), and registers a tool mock that fails once with HTTP 503 so you can test retries without touching production systems. |
 | `05-ivr-dtmf-and-repeat-caller.mjs` | Uses deterministic `script` steps (`wait_for_phrase`, `dtmf`, `wait_ms`, `say`) and `prior_call_memory` to test IVR keypad menus and repeat-caller continuity, verified with `dtmf_branch_reached`. |
 | `06-hosted-load-campaign.mjs` | Runs a capped hosted load campaign (ramped concurrency, mixed call conditions), waits for completion, and prints P50/P95/P99 latency, soak drift, and SLO pass/fail checks. |
+| `07-auto-sim-rehearsal.mjs` | Starts a goal-driven Auto-Sim rehearsal from a plain-English goal under hard call & spend caps, waits for aimed waves to finish, and prints the verdict and suggested prompt tweaks. |
 
 ```bash
 npm run quickstart            # or: python3 01_quickstart.py
@@ -41,6 +42,7 @@ npm run compare
 npm run trace-and-mocks
 npm run ivr-and-memory
 npm run load-campaign
+npm run auto-rehearsal
 ```
 
 Runs against a live agent place real calls in real time: the API answers `202` with
