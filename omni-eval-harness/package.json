@@ -27,7 +27,7 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@pyai/twilio": "^0.4.11",
+    "@pyai/twilio": "^0.4.12",
     "@pyai/sdk": "^0.18.0"
   }
 }
