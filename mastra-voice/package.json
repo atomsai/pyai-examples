@@ -1,0 +1,24 @@
+{
+  "name": "pyai-mastra-voice-example",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mastra MastraVoice provider and Agent example powered by PyAI Speak (TTS) and PyAI Hear (STT).",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run clean && tsc",
+    "start": "npm run build && node --env-file=.env dist/index.js",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@mastra/core": "^1.87.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}
