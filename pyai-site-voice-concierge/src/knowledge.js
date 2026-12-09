@@ -33,7 +33,7 @@ export const DOCS = [
     title: "Getting started",
     tags: ["sign up", "signup", "start", "api key", "key", "free", "sandbox", "credit"],
     content:
-      "Sign up at console.pyai.com with just an email, no sales call, no approval. Create an API key and it works instantly on every surface. New accounts get $50 in free credit to start plus $5/month recurring, with no card required. Use a pyai_test_ sandbox key for free experimentation and a pyai_live_ key for production.",
+      "Sign up at console.pyai.com with just an email, no sales call, no approval. Create an API key and it works instantly on every surface. New accounts can get up to $50 in free credit, and sandbox keys are free with no card required. Use a pyai_test_ sandbox key for free experimentation and a pyai_live_ key for production.",
   },
   {
     id: "auth",
