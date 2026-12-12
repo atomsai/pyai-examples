@@ -1,0 +1,60 @@
+{
+  "name": "PyAI Agency Kit: Post-Call Hear Transcription + Recap Summary to CRM",
+  "nodes": [
+    {
+      "id": "webhook_in",
+      "name": "Call Recording Webhook (GHL / Twilio / Telephony)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pyai-postcall-ingest",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "pyai_hear_job",
+      "name": "PyAI Hear Async Transcription Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.pyai.com/v1/transcription/jobs",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "=Bearer {{$env.PYAI_API_KEY}}" },
+            { "name": "Idempotency-Key", "value": "=call:{{$json.body.call_id}}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"audio_url\":\"{{$json.body.recording_url}}\",\"model\":\"pyai-hear\",\"response_format\":\"verbose_json\",\"callback_url\":\"{{$env.PYAI_CALLBACK_URL}}\"}"
+      }
+    },
+    {
+      "id": "pyai_recap_webhook",
+      "name": "CRM / GoHighLevel Note Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.CRM_NOTE_WEBHOOK_URL}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"call_id\":\"{{$json.body.call_id}}\",\"pyai_job_id\":\"{{$json.id}}\",\"status\":\"queued\"}"
+      }
+    }
+  ],
+  "connections": {
+    "Call Recording Webhook (GHL / Twilio / Telephony)": {
+      "main": [[{ "node": "PyAI Hear Async Transcription Job", "type": "main", "index": 0 }]]
+    },
+    "PyAI Hear Async Transcription Job": {
+      "main": [[{ "node": "CRM / GoHighLevel Note Webhook", "type": "main", "index": 0 }]]
+    }
+  }
+}
