@@ -40,6 +40,8 @@ npm create pyai-app@latest openai-drop-in my-app --key pyai_test_…
 | [`amd-twilio-detection`](./amd-twilio-detection) | Rip out Twilio AMD with **one line of TwiML**: fork the call's media to **PyAI AMD** and get who/what answered (human, voicemail, IVR, **screening**, dead number, fax) with the reason, on a webhook. `answered_by_twilio` keeps your routing unchanged. | Node (no deps) |
 | [`omni-mock`](./omni-mock) | An **offline Omni server** (wire protocol v2) to build + test your realtime client with **no key**, handshake, PCM16 both ways, barge-in, DTMF, and a built-in check for the event-vs-`type` footgun. | Node, `ws` |
 | [`mcp-quickstart`](./mcp-quickstart) | Use PyAI from **Cursor / Claude Code / Codex** via the **MCP** server ([`@pyai/mcp`](https://www.npmjs.com/package/@pyai/mcp)): hosted HTTP uses OAuth; local stdio uses your CLI profile. Inspect identity and billing before opting into a bounded synthesis request. | Node (no deps) |
+| [`recall-ai-hear-bridge`](./recall-ai-hear-bridge) | Bridge **Recall.ai** `recording.done` webhooks straight into **PyAI Hear** async transcription (`POST /v1/transcription/jobs`) with HMAC verification and recording-bound idempotency. | Node (no deps) |
+| [`agency-partner-kit`](./agency-partner-kit) | Reusable **n8n** workflow JSON + **GoHighLevel** call-recording webhook bridge + attributed `/r/<partner>` demo link builder for agencies deploying PyAI across multiple clients. | n8n JSON, Node (no deps) |
 
 ## Choose the requested job
 
