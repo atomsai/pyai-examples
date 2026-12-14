@@ -112,6 +112,11 @@ for (const customerBilling of [false, true]) test(`two started legs, transfer an
       this.opts.legs.agent = { participant, transport };
       await this.opts.record({ event: 'session.updated', revision: 2 });
     }
+    async finish(reason) {
+      await this.opts.record({ event: 'translation.committed', text: 'Final words' });
+      this.close(reason);
+      return true;
+    }
     close(reason) { this.opts.onClose(reason); }
   }
   const session = { token: 'customer-scoped-ephemeral-key', expires_at: Date.now() + 480_000, project_id: 'project-one' };
@@ -157,6 +162,8 @@ for (const customerBilling of [false, true]) test(`two started legs, transfer an
     assert.equal(rooms.length, 1); assert.deepEqual(retired, [`CA${'2'.repeat(32)}`]);
     assert.ok(records.some(e => e.event === 'host.transfer.completed'));
     await Promise.all([host.finish(), host.finish()]);
+    assert.equal(records.filter(e => e.text === 'Final words').length, 1);
+    assert.equal(records.at(-1).event, 'host.room.closed');
     assert.equal(new Set(retired).size, 3); assert.equal(retired.length, 3);
     assert.equal(host.snapshot().cleanup, 'calls_terminal_verified');
     assert.ok(records.every(e => e.host_room_id === host.room.id && !('audio' in e)));

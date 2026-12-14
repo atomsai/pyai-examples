@@ -23,7 +23,10 @@ cd ../../examples/plivo-live-translation
 npm ci --ignore-scripts
 ```
 
-The published `@pyai/twilio@0.4.9` includes the Plivo interpretation exports.
+The published `@pyai/twilio@0.4.12` includes the Plivo interpretation exports.
+Use the matching local SDK build to collect negotiated final captions on hangup.
+Running this example uses your own carrier account and a funded Live project;
+it does not switch the hosted Console conversation to your Plivo account.
 In a public `pyai-examples` clone, the package names that published dependency.
 From `plivo-live-translation`, use `npm install --ignore-scripts`
 and `npm start`; the public mirror intentionally omits the platform lockfile.

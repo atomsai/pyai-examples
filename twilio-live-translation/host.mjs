@@ -165,7 +165,8 @@ export class TranslationHost {
           legs: Object.fromEntries(['customer', 'agent'].map(role => [role,
             { participant: room.endpoints[role].participant, transport: room.endpoints[role].transport }])),
           record: async event => {
-            if (this.room !== room || room.closing) return;
+            if (this.room !== room || (room.closing && (!room.draining ||
+              !['transcript.committed', 'translation.committed', 'source.context.completed'].includes(event.event)))) return;
             await this.journal(event, room);
             if (!room.closing && event.event === 'session.started') room.state = 'connected';
           },
@@ -225,16 +226,21 @@ export class TranslationHost {
     this.streams.clear();
     // Schedule cleanup after installing the promise: Room.close synchronously invokes onClose.
     room.finishing = Promise.resolve().then(async () => {
-      room.interpretation?.close(reason);
+      room.recording?.stopCapture?.();
+      room.draining = Boolean(room.interpretation?.finish && ['host_closed', 'operator_end', 'provider_stopped', 'provider_socket_closed'].includes(reason));
+      const captions = room.draining ? room.interpretation.finish(reason) : Promise.resolve(false);
+      if (!room.draining) room.interpretation?.close(reason);
       for (const endpoint of Object.values(room.endpoints)) endpoint.transport?.close();
       const results = await Promise.allSettled(Object.values(room.endpoints)
         .filter(endpoint => endpoint.callId).map(endpoint => this.retireOnce(endpoint.callId, room)));
+      const captionsIncomplete = Boolean(room.interpretation) && !await captions;
+      room.draining = false;
       room.cleanup = results.every(result => result.status === 'fulfilled') ? 'calls_terminal_verified' : 'needs_reconciliation';
       try { await this.journal({ event: 'host.room.closed', reason, cleanup: room.cleanup, transports: this.transportDiagnostics(room) }, room); }
       catch { room.cleanup = 'journal_failed'; }
       if (room.recording) {
         room.recordingStatus = 'saving';
-        try { await room.recording.finish(); room.recordingStatus = 'ready'; }
+        try { await room.recording.finish({ captionsIncomplete }); room.recordingStatus = 'ready'; }
         catch { room.recordingStatus = 'incomplete'; }
       }
       room.state = 'closed';

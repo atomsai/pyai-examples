@@ -1,1 +1,1 @@
-pyai-sdk==0.7.2
+pyai-sdk==0.7.4

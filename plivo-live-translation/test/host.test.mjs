@@ -147,6 +147,11 @@ test('two Plivo sockets create one interpreter and the replacement uses that sam
       await this.opts.retireCall(this.opts.legs.agent.transport.callId);
       this.opts.legs.agent = { participant, transport }; await this.opts.record({ event: 'session.updated', revision: 2 });
     }
+    async finish(reason) {
+      await this.opts.record({ event: 'translation.committed', text: 'Final words' });
+      this.close(reason);
+      return true;
+    }
     close(reason) { this.opts.onClose(reason); }
   }
   const host = new TranslationHost(config, { Room, Transport, record: async event => records.push(event),
@@ -171,10 +176,17 @@ test('two Plivo sockets create one interpreter and the replacement uses that sam
     assert.equal(host.snapshot().state, 'connected', 'retired-agent status does not end the replacement conversation');
     assert.ok(records.some(event => event.event === 'host.transfer.completed'));
     await Promise.all([host.finish(), host.finish()]);
+    assert.equal(records.filter(event => event.text === 'Final words').length, 1);
+    assert.equal(records.at(-1).event, 'host.room.closed');
     assert.equal(retired.length, 3); assert.equal(new Set(retired).size, 3);
     assert.equal(host.snapshot().cleanup, 'calls_terminal_verified');
     assert.ok(records.every(event => event.host_room_id === host.room.id && !('audio' in event)));
-    await host.create({ ...input, language: 'pa',customerVoice:'pa1' }); await host.finish();
+    await host.create({ ...input, language: 'pa',customerVoice:'pa1' });
+    rooms[0].opts.onClose('old_room_disconnected');
+    await rooms[0].opts.record({ event: 'translation.committed', text: 'late old text' });
+    assert.equal(host.snapshot().state, 'waiting');
+    assert.ok(!host.snapshot().events.some(event => event.text === 'late old text'));
+    await host.finish();
     await assert.rejects(host.create(input), /session_limit/);
   } finally { await host.finish(); }
 });

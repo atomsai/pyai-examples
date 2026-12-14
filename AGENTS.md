@@ -22,6 +22,32 @@ Before usage, verify `GET /v1/me` project, environment, scopes, limits and billi
 against the user's intended project and bounded request budget. Never fall back
 to a live key or silently create a new tenant when a confirmed project exists.
 
+### Live Translation is a Live-only workflow
+
+For two people who speak different languages, follow the
+[stream guide](https://docs.pyai.com/guides/live-translation). A sandbox
+key, an Omni token or an MCP call cannot open the stream. Confirm consent,
+project, scopes and approved spend before connecting. One [connected
+minute](https://pyai.com/pricing#rate-interpret) includes both directions and
+silence. Each session rounds up to whole seconds. Phone fees are separate.
+
+- Server WebSocket: `wss://api.pyai.com/v1/audio/interpretations/stream`
+  (`interpret:session`). For browsers, mint a token with the exact origin
+  using `POST /v1/audio/interpretations/sessions` on your server.
+- Wait for `hello` before `session.start`, then `session.started` before
+  audio. Retain `request_id`. Send two isolated inputs. Respect playback
+  gates and report actual receipts. If advertised, use `input.drain` before
+  `session.end` to collect final captions.
+- [Calling-platform guide](https://docs.pyai.com/guides/live-translation-telephony):
+  use the Twilio or Plivo examples for a self-hosted bridge. The managed
+  pilot uses `POST /v1/telephony/translation-calls` (`telephony:manage`).
+  It returns private media invitations. It does not dial the two calls.
+- [Archive](https://docs.pyai.com/guides/live-translation-call-history)
+  only by agreement: `interpret:write` to create an archive, `interpret:read`
+  to retrieve it. A stream alone does not save a recording. Use the guide's
+  two-part upload for WAVs over 30 MiB. Confirm `ready` and the requested
+  audio perspective by archive ID. Flag incomplete captions separately.
+
 ---
 
 ## 1. Get a key (sandbox, no humans, no card)

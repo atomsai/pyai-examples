@@ -126,8 +126,10 @@ test('a rejected fleet slot cannot finalize the recording ticket reused by the a
     capture_format: 'party-v1',
   };
   t.mock.method(globalThis, 'fetch', async (url, options) => {
-    uploads.push({ url: new URL(url), metadata: typeof options.body === 'string' ? JSON.parse(options.body) : null });
-    return new Response(null, { status: 200 });
+    const metadata = typeof options.body === 'string' ? JSON.parse(options.body) : null;
+    uploads.push({ url: new URL(url), metadata });
+    if (!metadata) return Response.json({ received: true });
+    return Response.json({ id: recording.id, status: metadata.audio_failed ? 'incomplete' : metadata.audio_pending ? 'recording' : 'ready' });
   });
   const host = build({
     absoluteDeadline: Infinity,
@@ -146,6 +148,7 @@ test('a rejected fleet slot cannot finalize the recording ticket reused by the a
     assert.equal(room.recording_id, recording.id);
     assert.equal(uploads.length, 0, 'abandoned slot must never upload against the shared recording ticket');
     await host.finish('operator_end', room.id, scope);
+    assert.equal(host.entry(room.id, scope).child.room.recordingStatus, 'ready');
     assert.deepEqual(uploads.filter(upload => upload.metadata).map(upload => upload.metadata.room_id), [room.id, room.id]);
     assert.deepEqual(uploads.filter(upload => !upload.metadata).map(upload => upload.url.searchParams.get('perspective')), ['customer', 'agent']);
   } finally { await host.finishAll(); }

@@ -16,9 +16,10 @@ must be within 24 hours. Each room is at most eight minutes and is shortened at
 the preview deadline. Immutable private storage reservations retain the shared
 limit across restarts. This mode accepts room creation and browser-token exchange
 only from the server-side Console broker with its exact preview ID and serving
-revision. The Console continues to require a verified `saaslabs.co` login and
-active live-project access. This bounded rehearsal does not establish ten-call
-capacity or a permanent production tester.
+revision. This is an optional host configuration. The [Console phone
+conversation](https://docs.pyai.com/guides/live-translation#try-it-in-the-console)
+uses verified accounts and bills the operator's selected Live project. It
+does not configure a customer's Twilio account.
 
 ## Run the candidate
 
@@ -32,7 +33,8 @@ cd ../../examples/twilio-live-translation
 npm install
 ```
 
-The published `@pyai/twilio@0.4.9` includes the interpretation exports. In the
+The published `@pyai/twilio@0.4.12` includes the room and transport. For
+negotiated final captions on hangup use the matching local SDK build. In the
 public `pyai-examples` mirror, install with `npm install` from this folder. Its
 dependencies resolve from npm; it does not contain the platform SDK source or
 the monorepo lockfile. Use `Dockerfile.public` with this folder as build context.
