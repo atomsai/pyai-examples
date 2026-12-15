@@ -6,7 +6,10 @@
   "description": "Runnable PyAI Sim examples and end-to-end tests: everyday calls and edge cases, call conditions, CI release gating, comparing agent versions, Trace regression tests, and tool mocks.",
   "scripts": {
     "quickstart": "node 01-quickstart.mjs",
-    "ci-gate": "node 02-ci-release-gate.mjs",
+    "start": "node 02-ci-release-gate.mjs --demo",
+    "ci-demo": "node 02-ci-release-gate.mjs --demo",
+    "ci-gate": "node 02-ci-release-gate.mjs --check",
+    "ci-check-saved": "node 02-ci-release-gate.mjs --check",
     "compare": "node 03-compare-agent-versions.mjs",
     "trace-and-mocks": "node 04-trace-to-regression-and-tool-failures.mjs",
     "test": "node --test e2e.test.mjs",

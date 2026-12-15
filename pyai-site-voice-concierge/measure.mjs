@@ -8,6 +8,22 @@ export const samples = [
   { language: 'English', voice: 'stock_aria_en', tier: 'natural', input: 'Your appointment reminder is ready. You can review the details on our website.' },
   { language: 'Hindi', voice: 'stock_ananya_hi', tier: 'standard', input: 'आपकी मुलाकात का रिमाइंडर तैयार है। आप हमारी वेबसाइट पर जानकारी देख सकते हैं।' },
 ];
+
+// Review signal for this short synthetic reminder benchmark, not a speech-quality score.
+// Leave the latency observations intact even when the delivery needs investigation.
+export function durationReview({ input, bytes }) {
+  if (typeof input !== 'string' || !input.trim() || !Number.isSafeInteger(bytes) || bytes <= 0 || bytes % 2) {
+    throw new Error('invalid_duration_evidence');
+  }
+  const seconds = bytes / (24000 * 2);
+  const characters = [...input].length;
+  return {
+    audio_seconds: seconds,
+    chars_per_sec: characters / seconds,
+    duration_review: seconds > Math.max(12, characters / 3) ? 'inspect_long_output' : 'not_flagged',
+  };
+}
+
 export function wav(pcm) {
   const header = Buffer.alloc(44); header.write('RIFF'); header.writeUInt32LE(pcm.length + 36, 4); header.write('WAVEfmt ', 8); header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20); header.writeUInt16LE(1, 22); header.writeUInt32LE(24000, 24); header.writeUInt32LE(48000, 28); header.writeUInt16LE(2, 32); header.writeUInt16LE(16, 34); header.write('data', 36); header.writeUInt32LE(pcm.length, 40);
   return Buffer.concat([header, pcm]);
@@ -37,7 +53,9 @@ export async function createMeasurements({ apiKey, projectId, resultsDir, region
       row.http_status = response.status; row.headers_ms = performance.now() - start;
       row.headers = Object.fromEntries([...response.headers].filter(([k]) => /^(content-type|x-request-id|x-pyai-|server-timing)/.test(k)));
       if (!response.ok) { row.error_body = (await response.text()).slice(0, 1000); throw new Error(`speech_${response.status}`); }
-      if (!response.headers.get('content-type')?.startsWith('audio/')) throw new Error('non_audio_content_type');
+      const contentType = response.headers.get('content-type') ?? '';
+      if (!/^audio\/pcm(?:\s*;|$)/i.test(contentType) ||
+          !/(?:^|;)\s*rate=24000(?:\s*;|$)/i.test(contentType)) throw new Error('expected_pcm_24000');
       const chunks = []; let bytes = 0;
       for await (const chunk of response.body) {
         if (!chunk.length) continue;
@@ -46,7 +64,14 @@ export async function createMeasurements({ apiKey, projectId, resultsDir, region
       }
       const pcm = Buffer.concat(chunks);
       if (!pcm.length || pcm.length % 2) throw new Error('invalid_pcm');
-      row.total_ms = performance.now() - start; row.bytes = pcm.length; row.audio_seconds = pcm.length / 48000; row.sha256 = createHash('sha256').update(pcm).digest('hex'); row.status = 'PASS';
+      row.total_ms = performance.now() - start; row.bytes = pcm.length;
+      Object.assign(row, durationReview(row));
+      row.sha256 = createHash('sha256').update(pcm).digest('hex'); row.status = 'PASS';
+      if (['benchmark', 'varied'].includes(purpose) && row.duration_review === 'inspect_long_output') {
+        row.review_file = `review-${row.sha256}.wav`;
+        await writeFile(join(resultsDir, row.review_file), wav(pcm), { mode: 0o600 });
+        report.requires_duration_review = true;
+      }
       if (purpose === 'caller' || index === 0) await writeFile(join(resultsDir, `${purpose}-${language}-${index}.wav`), wav(pcm));
       await save(); return pcm;
     } catch (error) { failed = true; row.status = 'FAIL'; row.error = error.message; row.elapsed_ms = performance.now() - start; await save(); throw error; }

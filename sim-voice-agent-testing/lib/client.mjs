@@ -84,6 +84,7 @@ export function createSimClient({
     request("POST", `/v1/sim/auto/${encodeURIComponent(sessionId)}/cancel`, { body: {} });
 
   return {
+    getMe: () => request("GET", "/v1/me", { expectedStatuses: [200] }),
     listProfiles: () => request("GET", "/v1/sim/profiles"),
     createProfile: (payload) => request("POST", "/v1/sim/profiles", { body: payload }),
     listCredentials: () => request("GET", "/v1/sim/credentials"),

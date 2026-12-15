@@ -3,6 +3,22 @@
 Runnable, copy-pasteable examples for building on [PyAI](https://pyai.com). Follow each folder’s README for its runtime, dependencies and run command;
 Node and Python starters are both available.
 
+**Try Speak or Hear offline.** From the public examples root (or `cd examples`
+in the platform repository), run either command with Node 22+. No install or key.
+
+```sh
+node voice-quickstart/try.mjs speech
+node voice-quickstart/try.mjs transcription
+node sim-voice-agent-testing/02-ci-release-gate.mjs --demo
+```
+
+The JSON describes synthetic fixtures, not a real API run. The
+[voice quickstart](./voice-quickstart/README.md) shows how to opt into
+an authorized sandbox run, check the resulting WAV and verify the words.
+Already have an agent? The [Sim check](./sim-voice-agent-testing/README.md)
+shows how to catch a wrong appointment day. It also includes a read-only
+GitHub Actions recipe for checking an existing run on the exact candidate.
+
 For a **click-to-talk voice assistant on your website**, start with the [managed widget](./omni-browser-widget/README.md). The same embed works in a [WordPress Custom HTML block](./omni-browser-widget/README.md#add-the-voice-widget-to-wordpress) on a site that allows scripts. PyAI hosts the session endpoint.
 
 > **Meet Omni, the all-in-one AI voice agent model.** Omni is a hybrid
@@ -15,11 +31,11 @@ For a **click-to-talk voice assistant on your website**, start with the [managed
 > `collect`, `end_call`) ships in the engine. The Omni examples below take you
 > from a phone number to a grounded, tool-using agent in minutes.
 
-**Fastest start**, scaffold any example in one command (no clone):
+To scaffold a supported starter without cloning:
 
 ```bash
 npm create pyai-app@latest            # pick an example interactively
-npm create pyai-app@latest openai-drop-in my-app --key pyai_test_…
+npm create pyai-app@latest openai-drop-in my-app
 ```
 
 | Example | What it shows | Stack |
@@ -45,6 +61,7 @@ npm create pyai-app@latest openai-drop-in my-app --key pyai_test_…
 
 | Job | Existing implementation path |
 |---|---|
+| Verify a WAV or transcribe a known sentence | [Voice quickstart](./voice-quickstart/README.md): check synthetic fixtures offline or use an existing sandbox with approval. |
 | Telephony transcription | [Hear streaming guide](https://docs.pyai.com/guides/streaming-stt): decode G.711 to PCM16 at 8 kHz; use final events. [Recorded transcription](https://docs.pyai.com/guides/hear-overview) and [async speaker labels](https://docs.pyai.com/guides/async-transcription-jobs) are separate paths. |
 | Streaming TTS for a phone app | [speak-telephony-formats](./speak-telephony-formats): streamed audio bytes, no Calling or carrier setup. |
 | Translate a live conversation between two people | [Live Translation stream](https://docs.pyai.com/guides/live-translation) with `interpret:session` on a funded Live project. [Phone integrations](https://docs.pyai.com/guides/live-translation-telephony) use either the examples above or a managed room where enabled. |

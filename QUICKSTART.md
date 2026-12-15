@@ -1,8 +1,17 @@
 # PyAI Quickstart
 
-From zero to your first transcription, spoken sentence, and voice agent in a few
-minutes, one key, OpenAI-compatible, no card. For the full product map read
-[`AGENTS.md`](./AGENTS.md); the live contract is `https://api.pyai.com/openapi.json`.
+Check a WAV or a transcript with Node 22+, no install or key. From the public
+examples root (or `cd examples` in the platform repository), choose one:
+
+```sh
+node voice-quickstart/try.mjs speech
+node voice-quickstart/try.mjs transcription
+```
+
+`offline-demo` checks synthetic bytes and, for transcription, a fixed text
+fixture. No network, generated speech or files. See the [voice quickstart](./voice-quickstart/README.md)
+for sandbox authorization, test commands and cleanup. For the full product
+map read [`AGENTS.md`](./AGENTS.md); the live contract is `https://api.pyai.com/openapi.json`.
 
 For a website talk button, skip key creation and start with the [managed widget embed](./omni-browser-widget/README.md).
 
@@ -11,28 +20,20 @@ For a website talk button, skip key creation and start with the [managed widget 
 
 ---
 
-## 1. Get a sandbox key (no humans, no card)
+## 1. Optional: use an existing sandbox
 
-```bash
-curl -sX POST https://api.pyai.com/v1/sandbox/keys \
-  -H "Content-Type: application/json" -d '{"label":"quickstart"}'
-# -> { "api_key": "pyai_test_…", "org_id": "org_…", "scopes": [ … ], "expires_at": … }
+Only with approval for the specific requests, load an existing sandbox key
+privately into `PYAI_API_KEY` and set `PYAI_PROJECT_ID` to the expected ID.
+Review [current pricing](https://pyai.com/pricing) and project limits before
+appending `--sandbox` to **one** command above. The starter checks `GET /v1/me`
+before submitting anything to Speak or Hear. It never creates a project,
+accepts live keys or retries. `speech` uses Speak once. `transcription` uses
+Speak once and sends that WAV to Hear once.
 
-export PYAI_API_KEY=pyai_test_...   # paste api_key from the response
-```
+For a completed run, `node voice-quickstart/try.mjs check` compares the saved
+WAV and `result.json` offline. This is a regression check, not a quality score.
 
-The `pyai_test_…` key works on the first call (it skips the credit gate, so it
-never `402`s), covers STT/TTS/realtime, and auto-expires. **Each call mints a
-fresh isolated org**, call it twice for two independent tenants (handy for
-isolation tests). At your network's cap you'll get `429 sandbox_limit_reached`.
-
-Production keys (`pyai_live_…`) are created in the console at
-`https://console.pyai.com`.
-
-> Keys are opaque, pass them through verbatim; never parse, split, or decode them.
-
-**Coding in Cursor / Claude Code / Codex?** Skip the curl, add the PyAI **MCP
-server** and let your agent mint the key and call PyAI for you:
+**Coding in Cursor / Claude Code / Codex?** To use PyAI through MCP instead:
 
 ```jsonc
 // .cursor/mcp.json  ·  or:  claude mcp add pyai -- npx -y @pyai/mcp
@@ -45,7 +46,9 @@ See [`mcp-quickstart`](./mcp-quickstart) for the full setup + a runnable client.
 
 ## 2. Text-to-speech, Speak
 
-Synthesize a sentence. Stream the bytes for real-time playback, or save the file.
+The following raw API examples are separate requests, without the starter's
+safeguards. Verify the project and allowance first. Stream bytes for real-time
+playback, or save the file.
 
 ```bash
 curl -s https://api.pyai.com/v1/audio/speech \
@@ -139,7 +142,7 @@ effectively mandatory in regulated industries:**
 
 ```bash
 npm create pyai-app@latest                 # pick interactively
-npm create pyai-app@latest openai-drop-in my-app --key "$PYAI_API_KEY"
+npm create pyai-app@latest openai-drop-in my-app
 ```
 
 - Browse all examples in the [README](./README.md).

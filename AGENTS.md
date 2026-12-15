@@ -1,8 +1,17 @@
 # AGENTS.md, building on PyAI
 
-A guide for AI coding agents (and the humans steering them) building against the
-**PyAI** voice platform. PyAI is a telephony-grade, OpenAI-compatible voice AI
-stack: one API key, one set of products, live in an afternoon.
+For a first **Speak** or **Hear** check, use the [voice quickstart](./voice-quickstart/README.md).
+From the public examples root, run `node voice-quickstart/try.mjs speech` or
+`node voice-quickstart/try.mjs transcription` (prefix the path with `examples/`
+from the platform root). Node 22+, no install. Report `offline-demo` as a
+fixture check only, never as an API success.
+
+Only append `--sandbox` with explicit approval, an existing sandbox
+`PYAI_API_KEY` in the environment and a confirmed `PYAI_PROJECT_ID`.
+Speech submits one fixed script; transcription also sends its WAV to Hear.
+Never request a secret in chat, create a project, substitute a live key or
+retry on failure for this starter. Report the mode and verified checks.
+`node voice-quickstart/try.mjs check` rechecks local files only.
 
 **Machine-readable source of truth** (always prefer it over guessing):
 
@@ -50,18 +59,12 @@ silence. Each session rounds up to whole seconds. Phone fees are separate.
 
 ---
 
-## 1. Get a key (sandbox, no humans, no card)
+## 1. Choose the intended project
 
-For a click-to-talk website button, use the [managed widget](./omni-browser-widget/README.md). Its public embed uses a widget ID and PyAI hosts session authentication. Server API examples use a PyAI key. The fastest way to get one is a
-**sandbox key** (`pyai_test_…`): one HTTP call, no email, no credit card.
-
-```bash
-curl -sX POST https://api.pyai.com/v1/sandbox/keys \
-  -H "Content-Type: application/json" -d '{"label":"my-agent"}'
-# -> { "api_key": "pyai_test_…", "org_id": "org_…", "scopes": [ … ], "expires_at": … }
-
-export PYAI_API_KEY=pyai_test_...   # use api_key from the response
-```
+For a click-to-talk website button, use the [managed widget](./omni-browser-widget/README.md). Its public embed uses a widget ID and PyAI hosts session authentication.
+For server API examples, use an approved key from the environment. Only use
+`POST /v1/sandbox/keys` when explicitly asked to create a new, isolated
+sandbox. Keep the returned key private and out of terminal output and logs.
 
 What a sandbox key gives you:
 
@@ -231,7 +234,7 @@ React to the `code`, not the message:
 | 403 | `forbidden` | Key lacks the scope, add it; don't retry. |
 | 402 | `credit_exhausted` | Live org out of credit, add credit. (Sandbox keys never hit this.) |
 | 429 | `rate_limit_exceeded` / `concurrency_limit_exceeded` | Back off; honor `Retry-After`. |
-| 429 | `sandbox_limit_reached` | Sandbox daily/IP cap, wait or use a live key. |
+| 429 | `sandbox_limit_reached` | Stop and check the sandbox allowance. Do not switch projects or use a live key. |
 
 Don't retry 4xx except `429`.
 

@@ -4,18 +4,115 @@
  * Offline contract tests (no network, runs in <1s):
  *   npm test
  *
- * Full Live Production End-to-End Suite (executes against live https://api.pyai.com):
- *   PYAI_API_KEY=... npm run test:live
+ * Full API lifecycle (places calls; requires separate authorization,
+ * PYAI_API_KEY, PYAI_PROJECT_ID and PYAI_ENV): npm run test:live
  */
 
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import test from "node:test";
 import { promisify } from "node:util";
+import { runCli } from "./02-ci-release-gate.mjs";
 import { createSimClient, formatBenchmarkReport, formatRunReport } from "./lib/client.mjs";
 
 const execFileAsync = promisify(execFile);
-const RUN_LIVE = process.env.PYAI_SIM_LIVE === "1";
+const RUN_LIVE = process.env.npm_lifecycle_event !== "test" && process.env.PYAI_SIM_LIVE === "1";
+
+test("offline: the CLI distinguishes successful demo assertions from release permission", async () => {
+  const invoke = (...args) => execFileAsync(process.execPath, ["02-ci-release-gate.mjs", ...args], {
+    cwd: new URL(".", import.meta.url), env: {},
+  });
+  const demo = JSON.parse((await invoke("--demo")).stdout);
+  assert.equal(demo.release_decision, null);
+  assert.deepEqual(demo.examples.map(e => e.decision), ["pass", "block", "block"]);
+  assert.deepEqual(demo.examples.map(e => e.failed), [[], ["disclosure"], ["corrected_day"]]);
+  for (const args of [[], ["--check"], ["--check", "--demo"]]) {
+    await assert.rejects(invoke(...args), err => err.code === 1 && JSON.parse(err.stdout).allow === false);
+  }
+});
+
+const config = {
+  PYAI_API_KEY: "offline", PYAI_PROJECT_ID: "proj_example", PYAI_ENV: "test",
+  RUN_ID: "run_a", TARGET_ID: "tgt_a", SUITE_ID: "suite_a", REVISION: "candidate-v14",
+};
+
+async function simulate({ env, identity, gate, status = 200, run } = {}) {
+  const requests = [];
+  const outputs = {};
+  const fetchImpl = async (url, init) => {
+    requests.push([init.method, url, init.body && JSON.parse(init.body)]);
+    if (url.endsWith("/v1/me")) return Response.json({
+      project_id: "proj_example", org_id: "org_a", env: "test", status: "active", org_status: "active",
+      scopes: ["sim:read"], limits: { rps: 5 }, credit: { gated: false }, ...identity,
+    });
+    if (url.endsWith("/v1/sim/ci/gate")) return Response.json({
+      run_id: "run_a", allow: true, reason: null, status: "passed",
+      execution_mode: "sim_engine_worker", pass_rate_pct: 100, ...gate,
+    }, { status });
+    if (url.endsWith("/v1/sim/runs/run_a")) return Response.json({
+      org_id: "org_a", run_id: "run_a", target_id: "tgt_a", suite_id: "suite_a", revision: "candidate-v14",
+      target_provider: "vapi", execution_mode: "sim_engine_worker", status: "passed",
+      summary: { total_trials: 1, valid_trials: 1, invalid_trials: 0, passed_trials: 1, pass_rate_pct: 100 },
+      trials: [{ valid: true, status: "passed", transcript: "not-for-logs" }], ...run,
+    });
+    throw new Error("Unexpected API request");
+  };
+  const { result, exitCode } = await runCli(["--check"], {
+    env: { ...config, ...env, GITHUB_OUTPUT: "step", GITHUB_STEP_SUMMARY: "summary" },
+    fetchImpl, append: (path, text) => { outputs[path] = text; },
+  });
+  assert.doesNotMatch(JSON.stringify({ result, outputs }), /not-for-logs/);
+  assert.equal(exitCode, result.allow ? 0 : 1);
+  assert.match(outputs.step, result.allow ? /^allow=true$/m : /^allow=false$/m);
+  assert.match(outputs.summary, result.allow ? /\*\*pass\*\*/ : /\*\*block\*\*/);
+  return { result, requests };
+}
+
+test("offline: exact saved run passes across providers without starting calls or updating targets", async () => {
+  for (const target_provider of ["vapi", "livekit", "pyai_omni"]) {
+    const { result, requests } = await simulate({ run: { target_provider } });
+    assert.equal(result.allow, true);
+    assert.equal(result.decision, "pass");
+    assert.deepEqual(requests, [
+      ["GET", "https://api.pyai.com/v1/me", undefined],
+      ["POST", "https://api.pyai.com/v1/sim/ci/gate", {
+        run_id: "run_a", target_id: "tgt_a", suite_id: "suite_a", revision: "candidate-v14", min_pass_rate_pct: 100,
+      }],
+      ["GET", "https://api.pyai.com/v1/sim/runs/run_a", undefined],
+    ]);
+  }
+});
+
+test("offline: missing or mismatched evidence, mock targets and API errors fail closed", async () => {
+  for (const env of [{ RUN_ID: "" }, { TARGET_ID: "" }, { SUITE_ID: "" }, { REVISION: "latest" }, { REVISION: " " }]) {
+    const { result, requests } = await simulate({ env });
+    assert.equal(result.allow, false);
+    assert.equal(requests.length, 0);
+  }
+  for (const identity of [{ project_id: "other" }, { env: "live" }, { scopes: [] }]) {
+    const { result, requests } = await simulate({ identity });
+    assert.equal(result.allow, false);
+    assert.equal(requests.length, 1);
+  }
+  const denied = await simulate({ status: 409, gate: { allow: false, reason: "provenance_mismatch" } });
+  assert.equal(denied.result.reason, "provenance_mismatch");
+  assert.equal(denied.requests.length, 2);
+  for (const options of [
+    { status: 403, gate: { detail: "not-for-logs" } }, { status: 409, gate: { reason: "not-for-logs" } },
+    { gate: { allow: "true" } }, { gate: { allow: false } }, { gate: { run_id: "other" } },
+    { gate: { execution_mode: "modeled_preview" } }, { gate: { pass_rate_pct: 99 } },
+    { run: { revision: "candidate-v13" } }, { run: { target_id: "other" } }, { run: { suite_id: "other" } },
+    { run: { org_id: "other" } }, { run: { run_id: "other" } }, { run: { target_provider: "in_process_mock" } },
+    { run: { trials: [] } }, { run: { trials: [{ valid: true, status: "failed" }] } }, { run: { status: "running" } },
+  ]) {
+    assert.equal((await simulate(options)).result.allow, false, JSON.stringify(options));
+  }
+  const { result: unavailable } = await runCli(["--check"], {
+    env: config, fetchImpl: async () => { throw new Error("not-for-logs"); },
+  });
+  assert.equal(unavailable.allow, false);
+  assert.equal(unavailable.reason, "request_failed");
+});
 
 test("offline: formatRunReport and formatBenchmarkReport render clear PM + engineer summaries", () => {
   const sampleRun = {
@@ -126,6 +223,9 @@ test("offline: client enforces expected status codes and surfaces API errors cle
 
 test("live E2E: full PyAI Sim API lifecycle, real-call execution, security, and all example scripts", { skip: !RUN_LIVE }, async () => {
   const client = createSimClient();
+  const { data: me } = await client.getMe();
+  assert.equal(me.project_id, process.env.PYAI_PROJECT_ID);
+  assert.equal(me.env, process.env.PYAI_ENV);
 
   // 1. Built-in chaos profile catalog
   const { data: profilesResp } = await client.listProfiles();
@@ -259,12 +359,19 @@ test("live E2E: full PyAI Sim API lifecycle, real-call execution, security, and 
   assert.equal(gateWrongRev.status, 409);
   assert.equal(gateWrongRev.data.allow, false);
 
-  // 7. Execute ALL standalone developer example scripts end-to-end (Node + Python!)
+  // 7. Even though the API allowed this mock above, it must never approve a real release.
   const cwd = new URL(".", import.meta.url).pathname;
+  await assert.rejects(execFileAsync(process.execPath, ["02-ci-release-gate.mjs", "--check"], {
+    cwd, env: {
+      PYAI_API_KEY: process.env.PYAI_API_KEY, PYAI_PROJECT_ID: me.project_id, PYAI_ENV: me.env,
+      RUN_ID: run1.run_id, TARGET_ID: target.id, SUITE_ID: suite.id, REVISION: rev,
+    },
+  }), err => err.code === 1 && JSON.parse(err.stdout).reason === "mock_or_unknown_provider");
+
+  // 8. Execute the other standalone examples end-to-end (Node + Python).
   for (const [cmd, args, mustMatch] of [
     ["node", ["01-quickstart.mjs"], /Calls:\s+real calls \(sim_engine_worker\)/],
     ["python3", ["01_quickstart.py"], /Calls:\s+real calls \(sim_engine_worker\)/],
-    ["node", ["02-ci-release-gate.mjs"], /PyAI Sim release gate \(PASS\)/],
     ["node", ["03-compare-agent-versions.mjs"], /Benchmark:\s+bench_/],
     ["node", ["04-trace-to-regression-and-tool-failures.mjs"], /Attempt 1 -> HTTP 503[\s\S]*Attempt 2 -> HTTP 200/],
     ["node", ["05-ivr-dtmf-and-repeat-caller.mjs"], /PASS\s+Press 1 then follow up/],

@@ -1,0 +1,9 @@
+{
+  "name": "pyai-example-voice-quickstart",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node try.mjs transcription",
+    "test": "node --test try.test.mjs"
+  }
+}

@@ -102,6 +102,15 @@ cold start, speaker audibility, or production tail latency. English uses
 `stock_aria_en` (Natural); Hindi uses `stock_ananya_hi` (Standard), so the results
 are not a matched model comparison.
 
+For these synthetic reminders, `durationReview` checks mono PCM16 at 24 kHz.
+If a response exceeds both 12 seconds and one second per three input characters,
+the report sets `requires_duration_review` and saves the flagged benchmark WAV
+privately for review. Inspect the actual words and pauses before publishing a
+quality result. Keep the original observation in the latency sample. No flag
+does not guarantee correct speech. This check reproduces the duration signal in
+the [November observations](https://pyai.com/benchmarks/2026-11-18/speak.json);
+it does not establish why the audio ran long.
+
 It ships **two supported web patterns**, switchable with one env var
 (`CONNECT_MODE`):
 

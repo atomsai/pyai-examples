@@ -5,6 +5,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startDemo, validateIdentity, toolArguments } from './demo.mjs';
 import { executeDemoTool } from './public/tool-client.mjs';
+import { durationReview } from './measure.mjs';
+
+test('review the November reminder outlier even when first audio arrived on time', () => {
+  const input = 'Your appointment reminder for December 2 is ready. Please check the details on our website.';
+  const outlier = durationReview({ input, bytes: 2027520 });
+  assert.equal(outlier.audio_seconds, 42.24);
+  assert.equal(outlier.duration_review, 'inspect_long_output');
+  assert.equal(durationReview({ input, bytes: 284160 }).duration_review, 'not_flagged');
+  assert.throws(() => durationReview({ input, bytes: 1 }), /invalid_duration_evidence/);
+});
+
 const me = { project_id: 'proj_test', env: 'test', status: 'active', org_status: 'active', credit: { gated: false, available_cents: 0 }, scopes: ['omni:session'] };
 test('actual native JSON-text arguments and object clients normalize without accepting malformed shapes', () => {
   const args = { needs_reminders: true, team_size: 4 };
