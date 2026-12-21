@@ -1,0 +1,15 @@
+{
+  "name": "pyai-example-cloudflare-sip-omni",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker + Durable Object starter that bridges Cloudflare Realtime SFU native SIP dial-in (beta) to PyAI Omni.",
+  "scripts": {
+    "test": "node --test test/verify.test.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

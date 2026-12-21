@@ -1,0 +1,25 @@
+name = "pyai-cloudflare-sip-omni"
+main = "src/index.mjs"
+compatibility_date = "2026-12-01"
+
+[durable_objects]
+bindings = [
+  { name = "CALL_SESSION", class_name = "CallSession" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CallSession"]
+
+[vars]
+PYAI_BASE_URL = "wss://api.pyai.com"
+PERSONA = "You are a warm, concise front-desk agent. Keep replies short and ask one question at a time."
+# Secrets to set with `wrangler secret put`:
+#   CF_APP_ID
+#   CF_APP_SECRET
+#   CF_SIP_SIGNING_SECRET
+#   PYAI_API_KEY
+#   WS_ADAPTER_SECRET
+# Optional vars:
+#   PYAI_VOICE
+#   PUBLIC_WORKER_ORIGIN (e.g. https://your-worker.your-subdomain.workers.dev)
