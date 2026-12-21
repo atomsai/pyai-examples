@@ -93,7 +93,7 @@ for (const [scenario, code, expectedStatus, expectedError] of [
     const headers = { Authorization: 'Bearer fixture-operator-token-with-at-least-32-chars',
       'X-PyAI-Preview-Id': 'plivo-permanent-fixture', 'X-PyAI-Preview-Revision': 'plivo-console-v1',
       'X-PyAI-Room-Project': 'private-project-marker', 'X-PyAI-Room-Owner': 'private-owner-marker', 'Content-Type': 'application/json' };
-    const input = { language: 'hi', customerVoice: 'hi1', agentVoice: 'en1', sensitive: 'private-request-marker' };
+    const input = { language: 'hi', customerVoice: 'hi1', agentVoice: 'stock_dorit_en_us', sensitive: 'private-request-marker' };
     assert.equal((await fetch(base + '/rooms', { method: 'POST', body: JSON.stringify(input) })).status, 401);
     assert.equal((await fetch(base + '/rooms', { method: 'POST', headers: { ...headers, 'X-PyAI-Room-Owner': '' },
       body: JSON.stringify(input) })).status, 404, 'the trusted owner scope remains mandatory');

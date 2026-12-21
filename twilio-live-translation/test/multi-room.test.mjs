@@ -7,7 +7,7 @@ const config = { publicOrigin: 'https://test.example.com', accountSid: `AC${'a'.
   applicationSid: `AP${'b'.repeat(32)}`, apiKeySid: `SK${'c'.repeat(32)}`, apiKeySecret: 'fixture-signing-secret',
   authToken: 'fixture-account-token', pyaiKey: 'fixture-interpretation-key' };
 const scope = { project: 'project-one', owner: 'owner-one' };
-const input = { language: 'hi', customerVoice: 'hi1', agentVoice: 'en1' };
+const input = { language: 'hi', customerVoice: 'hi1', agentVoice: 'stock_dorit_en_us' };
 const sign = form => twilio.getExpectedTwilioSignature(config.authToken, config.publicOrigin + '/twilio/voice', form);
 const build = overrides => new MultiRoomTranslationHost(config, { absoluteDeadline: Date.now() + 600_000,
   reserveRoom: async () => {}, record: async () => {}, retire: async () => {}, ...overrides });

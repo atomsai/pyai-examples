@@ -8,7 +8,7 @@ const config = { publicOrigin: 'https://test.example.com', authId: 'MAfixtureacc
   applicationId: '12345678901234567', authToken: 'fixture-account-token', pyaiKey: 'fixture-interpretation-key' };
 const pool = () => Array.from({ length: 10 }, (_, index) => ({ slot_id: `slot-${String(index + 1).padStart(2, '0')}`,
   endpointUsernames: Object.fromEntries(['customer', 'agent', 'replacement'].map(role => [role, `P${index}${role}`])) }));
-const input = { language: 'hi', customerVoice: 'hi1', agentVoice: 'en1' };
+const input = { language: 'hi', customerVoice: 'hi1', agentVoice: 'stock_dorit_en_us' };
 const scope = index => ({ project: `project-${index}`, owner: `user-${index}` });
 const id = index => `${index.toString(16).padStart(8, '0')}-1111-4111-8111-111111111111`;
 const grant = (room, role) => new URL(room.links[role]).hash.slice(1);

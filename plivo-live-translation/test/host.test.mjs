@@ -9,7 +9,7 @@ import { createCallRetirer } from '../retirement.mjs';
 const config = { publicOrigin: 'https://test.example.com', authId: 'MAfixtureaccount12345',
   applicationId: '12345678901234567', authToken: 'fixture-account-token', pyaiKey: 'fixture-interpretation-key',
   endpointUsernames: { customer: 'pyaiCustomer1', agent: 'pyaiAgent2', replacement: 'pyaiReplacement3' } };
-const input = { language: 'hi', customerVoice: 'hi1', agentVoice: 'en1' };
+const input = { language: 'hi', customerVoice: 'hi1', agentVoice: 'stock_dorit_en_us' };
 const uuid = digit => `${digit.repeat(8)}-${digit.repeat(4)}-4${digit.repeat(3)}-8${digit.repeat(3)}-${digit.repeat(12)}`;
 const grantOf = link => new URL(link).hash.slice(1);
 // Pinned plivo@4.79.0 canonicalization for these fixed, non-query test URLs.
@@ -442,7 +442,7 @@ test('concurrent retirement is deduplicated and a rejected attempt permits clean
 test('a non-English pair binds both roles and the replacement without accepting a mismatched voice',async()=>{
  const host=new TranslationHost(config,{record:async()=>{},retire:async()=>{},mintToken:async()=> 'fixture-token',limitCall:async()=>{}});
  try {
-   await assert.rejects(host.create({...input,language:'fr',agentLanguage:'ja',customerVoice:'fr1',agentVoice:'en1'}),/invalid_room/);
+   await assert.rejects(host.create({...input,language:'fr',agentLanguage:'ja',customerVoice:'fr1',agentVoice:'stock_dorit_en_us'}),/invalid_room/);
    await assert.rejects(host.create({...input,language:'fr',agentLanguage:'fr',customerVoice:'fr1',agentVoice:'fr1'}),/invalid_room/);
    await host.create({...input,language:'fr',agentLanguage:'ja',customerVoice:'fr1',agentVoice:'ja1'});
    assert.equal(host.room.endpoints.customer.participant.language,'fr');assert.equal(host.room.endpoints.customer.participant.voice,'fr1');
