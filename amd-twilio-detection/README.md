@@ -36,7 +36,7 @@ recommended action; your application must perform any call redirect or routing.
 | `answered_by` (webhook) | do | why |
 |---|---|---|
 | `human` | connect the agent | |
-| `voicemail` | drop a message, waiting for the record tone | talking over the greeting loses the start of your message, and some systems never beep |
+| `voicemail` | pass `follow_up=voicemail` (and optional `voicemail_end_silence_ms=2500`) and wait for `event: "amd.follow_up"` / `type: "voicemail_ready"` before dropping audio | talking over the greeting loses the start of your message; `basis: "beep_end"` fires after the carrier tone finishes and `basis: "greeting_silence"` covers no-beep systems |
 | `ivr` | navigate the menu or abandon | **never drop a message** — a phone tree discards it |
 | `screening` | engage it | an AI screener (iPhone/Google) is relaying to a person who may still pick up |
 | `music` | keep waiting | hold music or ringback; nothing said yet |
