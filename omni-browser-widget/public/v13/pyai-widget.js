@@ -306,11 +306,13 @@
 
   function brandingUrl(variant, code) {
     var content = encodeURIComponent(variant || "pill");
+    var next = encodeURIComponent("https://pyai.com/instant");
     if (code) {
       return "https://pyai.com/r/" + encodeURIComponent(code) +
-        "?utm_source=customer_widget&utm_medium=referral&utm_campaign=powered_by_widget&utm_content=" + content;
+        "?next=" + next +
+        "&utm_source=customer_widget&utm_medium=referral&utm_campaign=powered_by_widget&utm_content=" + content;
     }
-    return "https://pyai.com/?utm_source=customer_widget&utm_medium=referral&utm_campaign=powered_by_widget&utm_content=" + content;
+    return "https://pyai.com/instant?utm_source=customer_widget&utm_medium=referral&utm_campaign=powered_by_widget&utm_content=" + content;
   }
 
   function text(value, fallback) {
@@ -1061,10 +1063,10 @@
     var referralOverride = safeReferral(script.getAttribute("data-referral"));
     var referral = referralOverride || safeReferral(state.config.referralCode);
     if (state.config.branding === "show") {
-      var brand = element("a", "pyai-v7-brand", "Powered by PyAI");
+      var brand = element("a", "pyai-v7-brand", "Voice AI by PyAI · Try on your site");
       brand.href = brandingUrl(state.config.variant, referral);
       brand.target = "_blank"; brand.rel = "noopener noreferrer";
-      brand.setAttribute("aria-label", "Powered by PyAI (opens in a new tab)");
+      brand.setAttribute("aria-label", "Voice AI by PyAI, try on your site (opens in a new tab)");
       brand.addEventListener("click", function () { emit("branding-click", { variant: state.config.variant, referralCode: referral }); });
       dialog.appendChild(brand);
     }
