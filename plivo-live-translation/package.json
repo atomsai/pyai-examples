@@ -14,7 +14,7 @@
   "dependencies": {
     "@pyai/twilio": "^0.4.12",
     "plivo": "4.79.0",
-    "plivo-browser-sdk": "2.2.21",
+    "plivo-browser-sdk": "2.2.22",
     "ws": "^8.23.0"
   }
 }
